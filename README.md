@@ -1,0 +1,62 @@
+# Kalico Update Fix
+
+Cleaner update page: hides Moonraker's warnings 'Unofficial remote url' and 'Repo not on official remote/branch' for the Creator 5 Kalico, and 'untracked source files' for the .py files that OpenCreator and the plugins link into Moonraker and Klipper. Mainsail no longer stops on 'Method not found' while Klipper starts. Updates work as before; real problems are still shown.
+
+> **Disclaimer:** use this plugin at your own risk. The author takes no responsibility for any damage to the printer,
+> to prints, to property or to people caused by using it.
+
+```sh
+oc-plugin install https://github.com/pappicio/oc-kalico-update-fix
+```
+
+It is installed **on the printer** and works in **SoC mode**, where Klipper and Moonraker run on the Creator 5. In tunneled mode they run on the SBC: there the same is done by [oc-tunneled-kalico-update-fix](https://github.com/pappicio/oc-tunneled-kalico-update-fix). With both modes in use, install both.
+
+## What it does
+
+| Message of Moonraker's update manager | What the plugin does |
+|---|---|
+| `Unofficial remote url: ...` and `Repo not on official remote/branch, expected: ...` | hidden, **only** for the repository `FlashForge-C5-Modding-Group/kalico`: it is the right one for this printer, Moonraker does not know it |
+| `Repo has untracked source files: [...]` | hidden for files that are **links**: this is how OpenCreator and the plugins add their `.py` to Moonraker and Klipper, whatever plugin they come from |
+| The same, for a real file left in the repository | still shown |
+| Modified files, a repository that has diverged or is damaged, missing updates | still shown |
+
+It only hides messages: it does not update anything, change the repositories or delete files. Updates work as before. It is a
+Moonraker component, in memory only: nothing of Moonraker is changed.
+
+It also cures the start of Mainsail. While Klipper starts, Moonraker answers Mainsail's first question with "Method not found",
+and Mainsail stays on "Initialization failed" until the page is reloaded. With the plugin the answer is "Klippy Host not
+connected": Mainsail shows that Klipper is not ready and goes on by itself when it is. Fluidd already did.
+
+## What install does
+
+- `oc-plugin` links `oc_kalico_runtime_patch.py` and `oc_klippy_not_ready_patch.py` into Moonraker, and puts the link back at every start.
+- Their two sections are in a Moonraker config of their own, that `oc-plugin` writes: nothing is added to `moonraker.conf`.
+- If the old plugin `c5-patches` is there, it says how to replace it: `oc-plugin update c5-patches` installs the three new plugins in its place and removes it.
+- Restarts Moonraker.
+
+Disabling or removing the plugin takes all of it away, and the printer works as before.
+
+## What it installs or checks
+
+The OpenCreator plugins work together, so installing or updating any of them checks that these are present on both
+machines, and installs the missing ones:
+
+| Machine | Plugin | What it is for |
+|---|---|---|
+| Creator 5 (SoC) | [api-server](https://github.com/pappicio/api-server) | dashboard of the Creator, SoC / tunneled switch, sync with the SBC |
+| SBC | [oc-plugin manager for SBC](https://github.com/pappicio/oc-plugin-manager-for-SBC-) | `oc-plugin` on the SBC: installs and starts its plugins |
+| SBC | [oc-tunneled-mode-monitor](https://github.com/pappicio/oc-tunneled-mode-monitor) | dashboard of the SBC, SoC / tunneled switch, sync with the Creator |
+
+The two machines find each other with OpenCreator's own link ([oc-plugin link](https://opencreatorcfw.github.io/cfw/rpi-klipper/link/)): mDNS is not needed any more. The plugins opencreator-mdns and oc-tunneled-mdns are removed when all the plugins on both machines are up to date.
+
+For itself, this plugin also installs or checks:
+
+- its sections, in its own Moonraker config
+
+- **At install** it asks if an SBC is connected. If yes, it asks IP address (suggested when the two are linked), user `[pi]`,
+  SSH port `[22]` and password. Without an SBC, only the Creator side is installed.
+- What is already there is updated only when its repository has a newer version; its settings stay. The password goes to `ssh` only and is not stored.
+- **An update** asks for the other machine only if something is missing there or too old.
+- If the other machine is off or the password is wrong, this plugin is installed all the same.
+- During a print nothing of this is installed. To run the check later, from the plugin folder: `sh scripts/oc-peer.sh`
+- **Uninstalling** removes only this plugin, never the ones in the table.
