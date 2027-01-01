@@ -31,7 +31,7 @@ connected": Mainsail shows that Klipper is not ready and goes on by itself when 
 
 - `oc-plugin` links `oc_kalico_runtime_patch.py` and `oc_klippy_not_ready_patch.py` into Moonraker, and puts the link back at every start.
 - Their two sections are in a Moonraker config of their own, that `oc-plugin` writes: nothing is added to `moonraker.conf`.
-- If the old plugin `c5-patches` is there, it says how to replace it: `oc-plugin update c5-patches` installs the three new plugins in its place and removes it.
+- If the old plugin `c5-patches` is there, it is removed. It had three patches together: the other two are installed as plugins of their own first, so that none is lost.
 - Restarts Moonraker.
 
 Disabling or removing the plugin takes all of it away, and the printer works as before.

@@ -1,7 +1,7 @@
 {
   "id": "oc-kalico-update-fix",
   "name": "Kalico Update Fix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cleaner update page: hides Moonraker's warnings 'Unofficial remote url' and 'Repo not on official remote/branch' for the Creator 5 Kalico, and 'untracked source files' for the .py files that OpenCreator and the plugins link into Moonraker and Klipper. Mainsail no longer stops on 'Method not found' while Klipper starts. Updates work as before; real problems are still shown.",
   "author": "pappicio",
   "homepage": "https://github.com/pappicio/oc-kalico-update-fix",
